@@ -67,8 +67,10 @@ Main values:
 | `checkIntervalSeconds` | `1800` | Delay between two checks |
 | `logLevel` | `info` | `RUST_LOG` filter |
 | `registrySecrets` | `[]` | Names of `kubernetes.io/dockerconfigjson` secrets used for private registries |
-| `serviceMonitor.enabled` | `true` | Create a Prometheus Operator `ServiceMonitor` |
-| `networkPolicy.enabled` | `false` | Only allow the monitoring namespace to reach `/metrics` |
+| `serviceMonitor.enabled` | `false` | Create a Prometheus Operator `ServiceMonitor` (needs its CRDs) |
+| `networkPolicy.enabled` | `false` | Only allow `networkPolicy.monitoringNamespace` to reach `/metrics` |
+
+The image is published on Docker Hub as `<namespace>/kubevigie`, for `amd64` and `arm64`.
 
 ### From your machine
 

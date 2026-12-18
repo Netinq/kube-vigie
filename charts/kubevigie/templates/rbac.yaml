@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "kubevigie.fullname" . }}
+  labels:
+    {{- include "kubevigie.labels" . | nindent 4 }}
+---
+# Read-only: listing pods is all kubevigie needs
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "kubevigie.fullname" . }}
+  labels:
+    {{- include "kubevigie.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "kubevigie.fullname" . }}
+  labels:
+    {{- include "kubevigie.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "kubevigie.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "kubevigie.fullname" . }}
+    namespace: {{ .Release.Namespace }}

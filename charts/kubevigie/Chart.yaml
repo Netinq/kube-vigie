@@ -1,0 +1,15 @@
+apiVersion: v2
+name: kubevigie
+description: Tells which container images running in the cluster have a newer version available
+type: application
+# Overridden at release time from the git tag (helm package --version/--app-version)
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - kubernetes
+  - prometheus
+  - versions
+  - images
+home: https://github.com/CHANGE_ME/kubevigie
+sources:
+  - https://github.com/CHANGE_ME/kubevigie

@@ -1,0 +1,41 @@
+image:
+  # Replaced by the release workflow with the published image
+  repository: docker.io/CHANGE_ME/kubevigie
+  # Defaults to the chart appVersion
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Pull secrets for the kubevigie image itself (not needed for the public image)
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Seconds between two checks, must be greater than 0
+checkIntervalSeconds: 1800
+# RUST_LOG filter
+logLevel: info
+
+# Names of kubernetes.io/dockerconfigjson secrets (in the release namespace)
+# used to list the tags of private repositories
+registrySecrets: []
+
+podAnnotations: {}
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+
+# Needs the Prometheus Operator CRDs
+serviceMonitor:
+  enabled: false
+  interval: 60s
+  labels: {}
+
+# Only lets the given namespace reach /metrics
+networkPolicy:
+  enabled: false
+  monitoringNamespace: monitoring
