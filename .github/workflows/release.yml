@@ -5,19 +5,22 @@ name: Release
 #   - the Helm chart as an OCI artifact on GHCR
 #
 # Required in the repository settings:
-#   variable DOCKERHUB_NAMESPACE  Docker Hub user or organization
+#   variable DOCKERHUB_NAMESPACE  (optional) Docker Hub organization; defaults to DOCKERHUB_USERNAME
 #   secret   DOCKERHUB_USERNAME   Docker Hub user that owns the token
 #   secret   DOCKERHUB_TOKEN      Docker Hub access token with Read & Write on the repository
 
 on:
   push:
     tags: ["v*"]
+  # Manual run: pick the tag in "Use workflow from"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  IMAGE: ${{ vars.DOCKERHUB_NAMESPACE }}/kubevigie
+  # Falls back to the Docker Hub user when no namespace variable is set
+  IMAGE: ${{ vars.DOCKERHUB_NAMESPACE || secrets.DOCKERHUB_USERNAME }}/kubevigie
 
 jobs:
   test:
