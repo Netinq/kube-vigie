@@ -5,7 +5,7 @@
     "name": "cluster-versions-tracker"
   },
   "spec": {
-    "title": "🏭 Cluster - Versions Tracker",
+    "title": "Kube Vigie",
     "tags": [
       "kubernetes",
       "versions",
@@ -842,6 +842,38 @@
             }
           }
         }
+      },
+      "panel-logo": {
+        "kind": "Panel",
+        "spec": {
+          "id": 100,
+          "title": "",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              },
+              "options": {
+                "mode": "html",
+                "content": "<div style=\"display:flex;align-items:center;gap:16px;height:100%\"><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOThEOThFIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzQ0QUE5RSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFDOERBQiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPg0KPHJlY3Qgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCIgcng9IjIyNCIgZmlsbD0iIzFDMjc0MCIvPjxwYXRoIGQ9Ik0xOTIgMTk2TDM3MiAzMDBRNTEyIDI0NiA2NTIgMzAwTDgzMiAxOTZWNTYwQzgzMiA3NjAgNjkwIDg4MCA1MTIgODgwUzE5MiA3NjAgMTkyIDU2MFoiIGZpbGw9InVybCgjZykiLz4NCjxwb2x5Z29uIHBvaW50cz0iMzYyLjAsMzM4LjAgNDkxLjksNDEzLjAgNDkxLjksNTYzLjAgMzYyLjAsNjM4LjAgMjMyLjEsNTYzLjAgMjMyLjEsNDEzLjAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIyNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iNjYyLjAsMzM4LjAgNzkxLjksNDEzLjAgNzkxLjksNTYzLjAgNjYyLjAsNjM4LjAgNTMyLjEsNTYzLjAgNTMyLjEsNDEzLjAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIyNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMzYyLjAsNDA4LjAgNDMxLjMsNDQ4LjAgNDMxLjMsNTI4LjAgMzYyLjAsNTY4LjAgMjkyLjcsNTI4LjAgMjkyLjcsNDQ4LjAiIGZpbGw9IiMxQzI3NDAiIHN0cm9rZT0iIzFDMjc0MCIgc3Ryb2tlLXdpZHRoPSIxMi44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSI2NjIuMCw0MDguMCA3MzEuMyw0NDguMCA3MzEuMyw1MjguMCA2NjIuMCw1NjguMCA1OTIuNyw1MjguMCA1OTIuNyw0NDguMCIgZmlsbD0iIzk4RDk4RSIgc3Ryb2tlPSIjOThEOThFIiBzdHJva2Utd2lkdGg9IjEyLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCjxjaXJjbGUgY3g9IjM5MCIgY3k9IjQ2MCIgcj0iMjIiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNjYyIDUzMlY0NDRNNjI2LjggNDc5LjJMNjYyIDQ0NEw2OTcuMiA0NzkuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUMyNzQwIiBzdHJva2Utd2lkdGg9IjI0LjIwMDAwMDAwMDAwMDAwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQo8cGF0aCBkPSJNNDU4IDYyMEg1NjZMNTEyIDcxMloiIGZpbGw9IiM5OEQ5OEUiIHN0cm9rZT0iIzk4RDk4RSIgc3Ryb2tlLXdpZHRoPSIyOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg0K\" alt=\"Kube Vigie\" width=\"72\" height=\"72\"><div><h2 style=\"margin:0\">Kube Vigie</h2><span>Versions déployées vs disponibles sur le cluster</span></div></div>"
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -861,10 +893,23 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-2"
+                          "name": "panel-logo"
                         },
                         "x": 0,
                         "y": 0,
+                        "width": 24,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2"
+                        },
+                        "x": 0,
+                        "y": 4,
                         "width": 6,
                         "height": 5
                       }
@@ -877,7 +922,7 @@
                           "name": "panel-3"
                         },
                         "x": 6,
-                        "y": 0,
+                        "y": 4,
                         "width": 6,
                         "height": 5
                       }
@@ -890,7 +935,7 @@
                           "name": "panel-4"
                         },
                         "x": 12,
-                        "y": 0,
+                        "y": 4,
                         "width": 6,
                         "height": 5
                       }
@@ -903,7 +948,7 @@
                           "name": "panel-5"
                         },
                         "x": 18,
-                        "y": 0,
+                        "y": 4,
                         "width": 6,
                         "height": 5
                       }
@@ -916,7 +961,7 @@
                           "name": "panel-1"
                         },
                         "x": 0,
-                        "y": 5,
+                        "y": 9,
                         "width": 24,
                         "height": 15
                       }
