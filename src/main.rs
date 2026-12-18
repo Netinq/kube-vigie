@@ -1,4 +1,4 @@
-use kubevigie::{http, metrics, kubernetes, registry};
+use kubevigie::{http, metrics, kubernetes, checker};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -10,13 +10,13 @@ async fn main() -> anyhow::Result<()> {
         )
         .init();
     let client = kubernetes::connect().await?;
-    kubernetes::list_pods(&client).await?;
-    let registry = metrics::create_registry();
 
+    let images = kubernetes::list_pods(&client).await?;
+    tracing::info!(count = images.len(), "Listed running images");
+
+    let (registry, is_latest) = metrics::create_registry();
     let http_client = reqwest::Client::new();
-    let tags = registry::list_tags(&http_client, "library/nginx").await?;
-    tracing::info!(count = tags.len(), last = ?tags.last(), "Fetched nginx tags");
-    
+    checker::check(&http_client, &images, &is_latest).await;
     http::serve(registry).await?;
     Ok(())
 }

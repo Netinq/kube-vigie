@@ -1,6 +1,14 @@
 use k8s_openapi::api::core::v1::Pod;
 use kube::{api::ListParams, Api, Client};
 
+#[derive(Debug)]
+pub struct RunningImage {
+    pub namespace: String,
+    pub pod: String,
+    pub container: String,
+    pub image: String,
+}
+
 pub async fn connect() -> anyhow::Result<Client> {
     let client = Client::try_default().await?;
     let version = client.apiserver_version().await?;
@@ -8,8 +16,9 @@ pub async fn connect() -> anyhow::Result<Client> {
     Ok(client)
 }
 
-pub async fn list_pods(client: &Client) -> anyhow::Result<()> {
+pub async fn list_pods(client: &Client) -> anyhow::Result<Vec<RunningImage>> {
     let api: Api<Pod> = Api::all(client.clone());
+    let mut images = Vec::new();
 
     for pod in api.list(&ListParams::default()).await? {
         let namespace = pod.metadata.namespace.unwrap_or_default();
@@ -20,10 +29,14 @@ pub async fn list_pods(client: &Client) -> anyhow::Result<()> {
         };
 
         for container in spec.containers {
-            let image = container.image.unwrap_or_default();
-            tracing::info!(%namespace, pod = %name, %image, "Found container");
+            images.push(RunningImage {
+                namespace: namespace.clone(),
+                pod: name.clone(),
+                container: container.name,
+                image: container.image.unwrap_or_default(),
+            });
         }
     }
 
-    Ok(())
+    Ok(images)
 }
