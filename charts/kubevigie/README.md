@@ -7,14 +7,14 @@ It only needs read access to the pods of the cluster.
 ## Install
 
 ```sh
-helm install kubevigie oci://ghcr.io/<owner>/charts/kubevigie \
+helm install kubevigie oci://ghcr.io/netinq/charts/kubevigie \
   --namespace kubevigie --create-namespace
 ```
 
 With the Prometheus Operator and a private registry:
 
 ```sh
-helm install kubevigie oci://ghcr.io/<owner>/charts/kubevigie \
+helm install kubevigie oci://ghcr.io/netinq/charts/kubevigie \
   --namespace kubevigie --create-namespace \
   --set serviceMonitor.enabled=true \
   --set 'registrySecrets={my-registry-secret}'

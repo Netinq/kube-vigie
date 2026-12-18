@@ -56,7 +56,7 @@ count by (namespace) (kubevigie_is_latest_version{update_type="major"})
 ### With Helm
 
 ```sh
-helm install kubevigie oci://ghcr.io/<owner>/charts/kubevigie \
+helm install kubevigie oci://ghcr.io/netinq/charts/kubevigie \
   --namespace kubevigie --create-namespace
 ```
 
