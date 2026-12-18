@@ -1,13 +1,17 @@
 use std::{collections::HashMap, time::Duration};
 
+use futures::stream::{self, StreamExt};
 use prometheus::IntGaugeVec;
 
 use crate::{
-    image,
+    image::{self, ImageRef},
     kubernetes::{self, RunningImage},
     registry::{self, Credentials},
     version,
 };
+
+/// Repositories queried at the same time. Higher risks being rate limited.
+const PARALLEL_REQUESTS: usize = 10;
 
 pub async fn run(
     client: kube::Client,
@@ -38,8 +42,7 @@ async fn check(
     images: &[RunningImage],
     is_latest: &IntGaugeVec,
 ) -> usize {
-    // One registry call per repository and per round
-    let mut cache: HashMap<String, Vec<String>> = HashMap::new();
+    let tags_by_repository = fetch_tags(client, credentials, images).await;
     let mut results = Vec::new();
 
     for running in images {
@@ -50,28 +53,8 @@ async fn check(
             continue;
         }
 
-        let key = format!("{}/{}", parsed.registry, parsed.repository);
-        if !cache.contains_key(&key) {
-            let tags = match registry::list_tags(
-                client,
-                &parsed.registry,
-                &parsed.repository,
-                credentials,
-            )
-            .await
-            {
-                Ok(tags) => tags,
-                Err(error) => {
-                    // `{:#}` prints the whole error chain
-                    let error = format!("{error:#}");
-                    tracing::warn!(repository = %key, %error, "Failed to list tags");
-                    Vec::new()
-                }
-            };
-            cache.insert(key.clone(), tags);
-        }
-
-        let Some(latest) = version::latest(&parsed.tag, &cache[&key]) else {
+        let tags = &tags_by_repository[&repository_key(&parsed)];
+        let Some(latest) = version::latest(&parsed.tag, tags) else {
             continue;
         };
         let Some(update_type) = version::update_type(&parsed.tag, &latest) else {
@@ -100,4 +83,41 @@ async fn check(
     }
 
     checked
+}
+
+fn repository_key(image: &ImageRef) -> String {
+    format!("{}/{}", image.registry, image.repository)
+}
+
+/// Lists the tags of every repository to check, each one only once.
+async fn fetch_tags(
+    client: &reqwest::Client,
+    credentials: &[Credentials],
+    images: &[RunningImage],
+) -> HashMap<String, Vec<String>> {
+    // A map keeps one entry per repository, whatever the number of containers.
+    // `latest`, `commit-abc`... cannot be compared: don't ask the registry
+    let repositories: HashMap<String, ImageRef> = images
+        .iter()
+        .map(|running| image::parse(&running.image))
+        .filter(|parsed| version::parse(&parsed.tag).is_some())
+        .map(|parsed| (repository_key(&parsed), parsed))
+        .collect();
+
+    stream::iter(repositories)
+        .map(|(key, parsed)| async move {
+            let tags =
+                registry::list_tags(client, &parsed.registry, &parsed.repository, credentials)
+                    .await
+                    .unwrap_or_else(|error| {
+                        // `{:#}` prints the whole error chain
+                        let error = format!("{error:#}");
+                        tracing::warn!(repository = %key, %error, "Failed to list tags");
+                        Vec::new()
+                    });
+            (key, tags)
+        })
+        .buffer_unordered(PARALLEL_REQUESTS)
+        .collect()
+        .await
 }
