@@ -1,6 +1,0 @@
-apiVersion: v2
-name: kubevigie
-description: Exposes which container images of the cluster have a newer version
-type: application
-version: 0.1.0
-appVersion: "0.1.0"
