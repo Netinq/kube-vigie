@@ -2,6 +2,8 @@
 name = "kubevigie"
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
+description = "Tells which container images running in a Kubernetes cluster have a newer version available"
 
 [dependencies]
 anyhow = "1.0.105"
