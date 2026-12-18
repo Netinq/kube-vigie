@@ -1,0 +1,24 @@
+variables:
+  CI_REGISTRY: sarqcloud-products/kubevigie
+  # Helm chart repository (content of ./helm), to create before the first pipeline
+  HELM_REPO: sarqdev/sarqcloud-products/kubevigie-helm-chart.git
+  HELM_VALUE_NAME: image_tag
+
+include:
+  - project: sarqdev/catalogue-ci
+    ref: main
+    file: .docker-base.gitlab-ci.yml
+
+stages:
+  - Test
+  - DockerBuild
+  - HelmUpdate
+
+test:
+  stage: Test
+  image: rust:1-slim-trixie
+  script:
+    - rustup component add rustfmt clippy
+    - cargo fmt --check
+    - cargo clippy --all-targets --locked -- -D warnings
+    - cargo test --locked

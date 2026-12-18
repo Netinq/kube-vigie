@@ -1,0 +1,28 @@
+name: prd-sarqcloud-kubevigie
+image: docker-registry.prd.internet.sarqcloud.fr/sarqcloud-products/kubevigie:{{ .Values.image_tag }}
+# Updated by the CI
+image_tag: 0.1.0
+
+checkIntervalSeconds: 1800
+logLevel: info
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+
+# dockerconfigjson secrets used to list the tags of private repositories.
+# They are already provisioned in every namespace by a ClusterExternalSecret.
+registrySecrets:
+  - docker-registry
+  - docker-hub
+
+serviceMonitor:
+  enabled: true
+  interval: 60s
+
+networkPolicy:
+  enabled: true
+  monitoringNamespace: platform-observability

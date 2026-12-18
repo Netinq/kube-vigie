@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+    spec:
+      # The token is needed: kubevigie lists the pods of the cluster
+      serviceAccountName: {{ .Values.name }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        - name: docker-registry
+        - name: docker-hub
+      containers:
+        - name: kubevigie
+          image: {{ tpl .Values.image . }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: CHECK_INTERVAL_SECONDS
+              value: {{ .Values.checkIntervalSeconds | quote }}
+            - name: RUST_LOG
+              value: {{ .Values.logLevel | quote }}
+            {{- with .Values.registrySecrets }}
+            - name: REGISTRY_AUTH_FILES
+              value: "{{ range $i, $secret := . }}{{ if $i }},{{ end }}/auth/{{ $secret }}/config.json{{ end }}"
+            {{- end }}
+          volumeMounts:
+            {{- range .Values.registrySecrets }}
+            - name: {{ . }}
+              mountPath: /auth/{{ . }}
+              readOnly: true
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: http
+      volumes:
+        {{- range .Values.registrySecrets }}
+        - name: {{ . }}
+          secret:
+            secretName: {{ . }}
+            items:
+              - key: .dockerconfigjson
+                path: config.json
+        {{- end }}

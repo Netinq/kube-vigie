@@ -20,6 +20,13 @@ pub fn parse(image: &str) -> ImageRef {
         None => ("docker.io", format!("library/{name}")),
     };
 
+    // Official images live under `library/`, even when `docker.io/` is written
+    let repository = if registry == "docker.io" && !repository.contains('/') {
+        format!("library/{repository}")
+    } else {
+        repository
+    };
+
     ImageRef {
         registry: registry.to_string(),
         repository,
