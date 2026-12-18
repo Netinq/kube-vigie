@@ -5,11 +5,32 @@ type: application
 # Overridden at release time from the git tag (helm package --version/--app-version)
 version: 0.1.0
 appVersion: "0.1.0"
+# The placeholders below are filled in by the release workflow
+icon: https://raw.githubusercontent.com/CHANGE_ME/kubevigie/master/assets/logo/kubevigie.png
 keywords:
   - kubernetes
   - prometheus
+  - grafana
   - versions
   - images
+  - updates
 home: https://github.com/CHANGE_ME/kubevigie
 sources:
   - https://github.com/CHANGE_ME/kubevigie
+annotations:
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/category: monitoring-logging
+  artifacthub.io/images: |
+    - name: kubevigie
+      image: docker.io/CHANGE_ME/kubevigie:IMAGE_TAG
+      platforms:
+        - linux/amd64
+        - linux/arm64
+  artifacthub.io/links: |
+    - name: Source
+      url: https://github.com/CHANGE_ME/kubevigie
+    - name: Support
+      url: https://github.com/CHANGE_ME/kubevigie/issues
+  artifacthub.io/changes: |
+    - kind: added
+      description: First public release

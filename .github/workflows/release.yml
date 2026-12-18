@@ -75,11 +75,26 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
-          sed -i "s#docker.io/CHANGE_ME/kubevigie#docker.io/${IMAGE}#" charts/kubevigie/values.yaml
-          sed -i "s#github.com/CHANGE_ME/kubevigie#github.com/${GITHUB_REPOSITORY}#" charts/kubevigie/Chart.yaml
+          sed -i "s#docker.io/CHANGE_ME/kubevigie#docker.io/${IMAGE}#; s#IMAGE_TAG#${version}#" charts/kubevigie/values.yaml charts/kubevigie/Chart.yaml
+          sed -i "s#CHANGE_ME/kubevigie#${GITHUB_REPOSITORY}#" charts/kubevigie/Chart.yaml charts/kubevigie/README.md
           helm package charts/kubevigie --version "$version" --app-version "$version" --destination dist
           echo "OWNER=$owner" >> "$GITHUB_ENV"
       - name: Push the chart to GHCR
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
           helm push dist/kubevigie-*.tgz "oci://ghcr.io/${OWNER}/charts"
+      # Artifact Hub "verified publisher": only once the repository has been added
+      # on artifacthub.io and its ID stored in the ARTIFACTHUB_REPOSITORY_ID variable
+      - name: Install oras
+        if: ${{ vars.ARTIFACTHUB_REPOSITORY_ID != '' }}
+        uses: oras-project/setup-oras@v1
+      - name: Push the Artifact Hub metadata
+        if: ${{ vars.ARTIFACTHUB_REPOSITORY_ID != '' }}
+        env:
+          ARTIFACTHUB_REPOSITORY_ID: ${{ vars.ARTIFACTHUB_REPOSITORY_ID }}
+        run: |
+          echo "repositoryID: ${ARTIFACTHUB_REPOSITORY_ID}" > artifacthub-repo.yml
+          echo "${{ secrets.GITHUB_TOKEN }}" | oras login ghcr.io --username "${{ github.actor }}" --password-stdin
+          oras push "ghcr.io/${OWNER}/charts/kubevigie:artifacthub.io" \
+            --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+            artifacthub-repo.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml
