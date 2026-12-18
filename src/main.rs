@@ -1,8 +1,12 @@
-use kubevigie::{http, metrics, kubernetes, checker};
+use std::time::Duration;
+use kubevigie::{http, metrics, kubernetes, checker, config};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    dotenvy::dotenv().ok();
+    let config = config::load()?;
+
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env().unwrap_or_else(|_|
@@ -15,8 +19,8 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(count = images.len(), "Listed running images");
 
     let (registry, is_latest) = metrics::create_registry();
-    let http_client = reqwest::Client::new();
-    checker::check(&http_client, &images, &is_latest).await;
+    tokio::spawn(checker::run(client, is_latest, config.check_interval));
+
     http::serve(registry).await?;
     Ok(())
 }
